@@ -28,13 +28,16 @@ local DefaultLoader = {
 
 -- UTILITIES
 local function notify(title, text)
-	pcall(function()
+	local ok, err = pcall(function()
 		StarterGui:SetCore("SendNotification", {
 			Title = title,
 			Text = text,
 			Duration = 5
 		})
 	end)
+	if not ok then
+		warn("[Loader] Gagal menampilkan notifikasi:", err)
+	end
 end
 
 local function loadScript(url)
@@ -66,4 +69,7 @@ local placeId = game.PlaceId
 local loader = GameLoaders[placeId] or DefaultLoader
 
 notify("Loader", "Memuat script: " .. loader.name)
-loadScript(loader.url)
+local loaded = loadScript(loader.url)
+if not loaded then
+	warn("[Loader] Gagal memuat script:", loader.name, loader.url)
+end
