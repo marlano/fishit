@@ -1,17 +1,27 @@
 -- 🎣 Fish.lua (DrRay Compatible GUI)
 -- Dibuat oleh Marlano - menggunakan DrRay UI Library
 
+local StarterGui = game:GetService("StarterGui")
+
+local function notify(title, text)
+    local ok, err = pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = title,
+            Text = text,
+            Duration = 5
+        })
+    end)
+    if not ok then
+        warn("[Fish.lua] Gagal menampilkan notifikasi:", err)
+    end
+end
+
 local success, Library = pcall(function()
     return loadstring(game:HttpGet("https://raw.githubusercontent.com/AZYsGithub/DrRay-UI-Library/main/DrRay.lua"))()
 end)
 
 if not success or not Library then
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Fish.lua ❌",
-        Text = "Gagal memuat DrRay UI Library!",
-        Duration = 5
-    })
+    notify("Fish.lua ❌", "Gagal memuat DrRay UI Library!")
     warn("[Fish.lua] Gagal memuat DrRay UI Library:", Library)
     return
 end
@@ -56,9 +66,24 @@ Webhook:Button("Set Webhook URL", function() print("Webhook URL diset") end)
 -- TAB MISC
 local Misc = Window:CreateFolder("🧰 Misc")
 Misc:Button("Rejoin Server", function()
-    game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
+    local ok, err = pcall(function()
+        game:GetService("TeleportService"):Teleport(game.PlaceId, game.Players.LocalPlayer)
+    end)
+    if not ok then
+        notify("Fish.lua ❌", "Gagal rejoin server!")
+        warn("[Fish.lua] Gagal rejoin server:", err)
+    end
 end)
-Misc:Button("Unload GUI", function() Library:Unload() end)
+Misc:Button("Unload GUI", function()
+    local ok, err = pcall(function() Library:Unload() end)
+    if not ok then
+        warn("[Fish.lua] Gagal unload GUI:", err)
+    end
+end)
 
 -- INISIALISASI
-Library:Init()
+local initOk, initErr = pcall(function() Library:Init() end)
+if not initOk then
+    notify("Fish.lua ❌", "Gagal menginisialisasi GUI!")
+    warn("[Fish.lua] Gagal menginisialisasi GUI:", initErr)
+end
