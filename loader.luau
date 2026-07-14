@@ -1,7 +1,6 @@
 -- MARLANO Custom Loader v1.1 (Fixed)
 
-local HttpService = game:GetService("HttpService")
-local StarterGui = game:GetService("StarterGui")
+local Util = loadstring(game:HttpGet("https://raw.githubusercontent.com/marlano/yes/main/util.lua"))()
 
 -- CONFIG
 local GameLoaders = {
@@ -26,44 +25,21 @@ local DefaultLoader = {
     author = "marlano",
 }
 
--- UTILITIES
-local function notify(title, text)
-	pcall(function()
-		StarterGui:SetCore("SendNotification", {
-			Title = title,
-			Text = text,
-			Duration = 5
-		})
-	end)
-end
-
-local function loadScript(url)
-	local success, src = pcall(game.HttpGet, game, url)
-	if not success then
-		notify("Loader ❌", "Gagal mengambil script:\n" .. tostring(src))
-		return false
-	end
-
-	local fn, compileErr = loadstring(src)
-	if not fn then
-		notify("Loader ❌", "Gagal compile:\n" .. tostring(compileErr))
-		warn("[Loader Error]:", compileErr)
-		return false
-	end
-
-	local ok, runtimeErr = pcall(fn)
-	if not ok then
-		notify("Loader ❌", "Gagal dijalankan:\n" .. tostring(runtimeErr))
-		warn("[Loader Runtime]:", runtimeErr)
-		return false
-	end
-
-	return true
-end
-
 -- MAIN
 local placeId = game.PlaceId
 local loader = GameLoaders[placeId] or DefaultLoader
 
-notify("Loader", "Memuat script: " .. loader.name)
-loadScript(loader.url)
+Util.notify("Loader", "Memuat script: " .. loader.name)
+
+local ok, err, stage = Util.loadScript(loader.url)
+if not ok then
+	if stage == "fetch" then
+		Util.notify("Loader ❌", "Gagal mengambil script:\n" .. tostring(err))
+	elseif stage == "compile" then
+		Util.notify("Loader ❌", "Gagal compile:\n" .. tostring(err))
+		warn("[Loader Error]:", err)
+	else
+		Util.notify("Loader ❌", "Gagal dijalankan:\n" .. tostring(err))
+		warn("[Loader Runtime]:", err)
+	end
+end

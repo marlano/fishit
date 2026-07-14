@@ -1,17 +1,12 @@
 -- 🎣 Fish.lua (DrRay Compatible GUI)
 -- Dibuat oleh Marlano - menggunakan DrRay UI Library
 
-local success, Library = pcall(function()
-    return loadstring(game:HttpGet("https://raw.githubusercontent.com/AZYsGithub/DrRay-UI-Library/main/DrRay.lua"))()
-end)
+local Util = loadstring(game:HttpGet("https://raw.githubusercontent.com/marlano/yes/main/util.lua"))()
+
+local success, Library = Util.loadScript("https://raw.githubusercontent.com/AZYsGithub/DrRay-UI-Library/main/DrRay.lua")
 
 if not success or not Library then
-    local StarterGui = game:GetService("StarterGui")
-    StarterGui:SetCore("SendNotification", {
-        Title = "Fish.lua ❌",
-        Text = "Gagal memuat DrRay UI Library!",
-        Duration = 5
-    })
+    Util.notify("Fish.lua ❌", "Gagal memuat DrRay UI Library!")
     warn("[Fish.lua] Gagal memuat DrRay UI Library:", Library)
     return
 end
